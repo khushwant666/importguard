@@ -32,13 +32,18 @@ async function scanDocument(document: vscode.TextDocument): Promise<number> {
     diagnosticCollection.set(document.uri, diagnostics);
     return diagnostics.length;
   } catch (err) {
-    console.error("ImportGuard: failed to scan document", document.uri.fsPath, err);
+    console.error(
+      "ImportGuard: failed to scan document",
+      document.uri.fsPath,
+      err
+    );
     return 0;
   }
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-  diagnosticCollection = vscode.languages.createDiagnosticCollection("importguard");
+  diagnosticCollection =
+    vscode.languages.createDiagnosticCollection("importguard");
   context.subscriptions.push(diagnosticCollection);
 
   // Auto-scan on save (respecting the enableOnSave setting).
@@ -91,20 +96,30 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("importguard.scanWorkspace", async () => {
+      const uris = await vscode.workspace.findFiles(
+        "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,py}",
+        "**/node_modules/**",
+        500
+      );
       let total = 0;
-      for (const document of vscode.workspace.textDocuments) {
-        total += await scanDocument(document);
+      for (const uri of uris) {
+        try {
+          const document = await vscode.workspace.openTextDocument(uri);
+          total += await scanDocument(document);
+        } catch (err) {
+          console.error("ImportGuard: failed to open", uri.fsPath, err);
+        }
       }
 
       if (total > 0) {
         vscode.window.showWarningMessage(
           `ImportGuard: found ${total} possibly hallucinated import${
             total === 1 ? "" : "s"
-          } across open files.`
+          } across ${uris.length} workspace files.`
         );
       } else {
         vscode.window.showInformationMessage(
-          "ImportGuard: no suspicious imports found across open files."
+          `ImportGuard: no suspicious imports found across ${uris.length} workspace files.`
         );
       }
     })
