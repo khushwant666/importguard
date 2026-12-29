@@ -2,7 +2,7 @@
   "name": "importguard",
   "displayName": "ImportGuard - Catch AI Hallucinated Imports",
   "description": "Flags imports that don't exist to catch AI assistant hallucinations before they hit production. Scans JS/TS/Angular/Python files for packages and modules that aren't actually installed or don't exist.",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "publisher": "khushwant-r",
   "icon": "images/icon.png",
   "author": {
@@ -65,13 +65,21 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run build",
     "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./"
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "typecheck": "tsc --noEmit -p ./ && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint src test && prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"*.md\" \"package.json\" \"tsconfig.json\" \"tsconfig.test.json\" \".prettierrc.json\" \".github/**/*.yml\"",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"*.md\" \"package.json\" \"tsconfig.json\" \"tsconfig.test.json\" \".prettierrc.json\" \".github/**/*.yml\"",
+    "test": "tsc -p tsconfig.test.json && node --test out-test/test/*.test.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
-    "typescript": "^5.3.3"
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.18.0"
   }
 }
